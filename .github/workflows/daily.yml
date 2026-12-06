@@ -1,0 +1,34 @@
+# Daily lead run — free GitHub Actions (no secrets, no paid services)
+# Runs lead_finder.py every morning and commits new leads back to the repo.
+# Public repo: Actions is free. Private repo: 2,000 free minutes/month — this
+# run takes under a minute, so it stays free either way.
+
+name: daily-leads
+
+on:
+  schedule:
+    - cron: "0 14 * * *"   # 6:00 AM Pacific
+  workflow_dispatch:       # lets Jessica press "Run workflow" by hand
+
+permissions:
+  contents: write
+
+jobs:
+  leads:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Find leads
+        run: python3 lead_finder.py
+      - name: Save new leads
+        run: |
+          git config user.name "wholesaling-bot"
+          git config user.email "wholesaling-bot@users.noreply.github.com"
+          git add leads.csv leads.md seen.json
+          git diff --cached --quiet || git commit -m "daily leads $(date -u +%F)"
+          git push
