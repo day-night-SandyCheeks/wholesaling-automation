@@ -67,6 +67,37 @@ python lead_finder.py
 5. Log the deal in `agents.csv` under the agent working it — one row, one
    agent, stage + next step. Update the row every time the deal moves.
 
+## Tap 6B — Find the owner's number before you call (skip tracing)
+
+A lead that passes the screener is useless until you can reach the owner.
+That is the reel's third step — Cyber Background Checks — but do not pay
+for it first. In order:
+
+1. **Propwire first (cheapest).** The property record you already opened
+   for the equity check lists the owner. Propwire's Deep Trace is **$0.10
+   per successful trace** (you only pay when it finds a number), and the
+   free account includes about 10 trace credits a month. One trace per
+   owner is usually enough.
+2. **Free people search next.** If Propwire has no number, try a free
+   people search (TruePeopleSearch and similar) with the owner's name +
+   city. The data can be stale — if the number is dead, move on; do not
+   pay to chase one lead.
+3. **Cyber Background Checks last, only if you must.** It is a
+   people-search site (name / address / phone / email lookup). It
+   publishes NO price on its homepage (checked Dec 6, 2026) — one
+   competitor page claims **$29.95 per report or $49.95 a month**, but
+   that is unverified, from a competitor. Do not buy a report until you
+   have seen the price on its checkout page yourself. $30 for one phone
+   number is a bad deal when Propwire traces at $0.10.
+4. **Log what you find.** Write the owner's name + phone in your notes
+   for the deal (the agents.csv row, or a note next to the lead).
+   leads.csv keeps its columns — do not add new ones for phone numbers;
+   the number belongs with the deal notes, not the lead list.
+5. **Only use the number to contact the owner about their property.**
+   These people-search sites are not consumer-reporting agencies and
+   their data can be out of date. If the person says you have the wrong
+   number, apologise and stop — reply_handler.py has that case.
+
 ## What to do when a feed is blocked
 
 The first run found 0 leads because Craigslist returned 403 from the machine
@@ -86,9 +117,19 @@ scraper tricks). The Auction.com path is manual:
 
 1. In your browser, go to auction.com → pre-foreclosures → Riverside /
    Riverside County. No login needed to browse.
-2. For each property that looks like a deal, check the equity on
-   **Assigns.com** (free lookup) — that is the reel's second step, and it
-   is manual too. If there is no real equity, skip it.
+2. For each property that looks like a deal, check the equity — that is
+   the reel's second step, and it is manual too. Use **Propwire.com**
+   (free account, no credit card — sign up at propwire.com, search the
+   address, open the property record) and read two numbers: the
+   estimated current value and the mortgage balance. Equity = value −
+   mortgage balance. You need the equity BEFORE you call anyone: if the
+   owner owes more than the house is worth (no equity), skip it; if the
+   mortgage balance is above your max offer from the screener, the seller
+   would have to bring cash to closing — most will not, so skip it too.
+   **Assigns.com** (free lookup) is the backup if Propwire has no record
+   for the address. Either way, never guess an equity figure — if neither
+   site has the mortgage balance, do not call until you have it from the
+   county records or the seller.
 3. Log the ones with equity in `manual_leads_template.csv` (title, price,
    ARV, sqft, repairs, link), then screen them with
    `python3 deal_screener.py --batch manual_leads_template.csv`.
@@ -99,8 +140,9 @@ scraper tricks). The Auction.com path is manual:
 She does not post deals on Facebook — disposition goes to the cash buyers
 in `buyers.csv` by email/text. When a deal passes the screener:
 
-1. Pick the buyer from `buyers.csv` (buyers.csv is still empty — add buyers
-   as you meet them; buyers.md says where to find them for free).
+1. Pick the buyer from `buyers.csv` (52 verified cash buyers, Dec 6,
+   2026 — keep adding as you meet more; buyers.md says where to find
+   them for free).
 2. Draft the message:
    `python3 outreach_drafter.py --side buyer --name "<buyer>" --address
    "<address>" --price <asking> --agent <slug>` — add `--arv <ARV>` only
@@ -120,10 +162,22 @@ in `buyers.csv` by email/text. When a deal passes the screener:
 6. When the buyer replies, use `reply_handler.py --side buyer` (Tap 7) —
    it drafts the reply to whatever they say back.
 
+## MaxDispo — why it is not in this build
+
+MaxDispo.com will sell a contracted deal for you (comps, marketing,
+buyer calls, title to close) for $0 up front — but it takes **50% of
+your assignment fee at closing**. On an $8,000 fee that is $4,000 gone.
+The free replacement is Tap 8: the 52 verified cash buyers in
+`buyers.csv` plus the buyer drafts. You keep the whole fee and do the
+buyer work yourself. Do not send a deal to MaxDispo unless you have
+decided the 50% is worth not doing the buyer work.
+
 ## What NOT to do
 
 - Do not pay for PropStream, BatchLeads, or any lead list. This automation is
   built to stay $0.
+- Do not pay $29.95 for one owner's phone number from Cyber Background
+  Checks when Propwire traces at $0.10 per successful trace (Tap 6B).
 - Do not sign a purchase contract without an assignment clause, and do not
   hide the assignment from the seller.
 - Do not switch agents mid-deal. Finish or release the deal first

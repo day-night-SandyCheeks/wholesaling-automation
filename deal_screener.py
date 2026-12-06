@@ -21,7 +21,10 @@ Verdict:
 
 This is MATH, not a promise. It cannot see the house. Walk the property (or get
 photos/video) before you sign anything, and get a real ARV from sold comps —
-a Zillow Zestimate alone is not an ARV.
+a Zillow Zestimate alone is not an ARV. And the ARV is not an equity check:
+verify the mortgage balance and equity on Propwire.com (free) or Assigns.com
+before you call anyone — if the owner owes more than the house is worth,
+there is no deal.
 
 Usage:
   python3 deal_screener.py --price 105000 --arv 250000 --sqft 1200 --repair-level medium
@@ -76,6 +79,7 @@ def print_result(label, price, arv, sqft, repairs, fee, r):
     print(f"Asking vs MAO:     {fmt(r['over_mao_by'])} over" if r["over_mao_by"] > 0
           else f"Asking vs MAO:     {fmt(-r['over_mao_by'])} under")
     print(f"Verdict:           {r['verdict']} — {r['why']}")
+    print("Equity check:    verify the mortgage balance + equity on Propwire.com (free) or Assigns.com before you call — never call on a lead whose equity you have not checked.")
     print()
 
 

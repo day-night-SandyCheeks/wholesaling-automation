@@ -32,6 +32,20 @@ is in `lead_finder.py` — it is blocked by bot protection (see below), so
 Auction.com stays a manual check. Assigns.com is a manual equity check on
 every Auction.com lead, before the screener.
 
+**The third reel's method** (https://www.instagram.com/reel/Dggo8yRisqk/,
+same creator, Dec 3, 2026 — "Hot take: working a job you hate for shit
+money isn't your only option"): find distressed homes on **Auction.com**,
+check the equity on **Propwire.com**, contact the owner through **Cyber
+Background Checks**, and assign the contract through **MaxDispo.com**.
+The first two steps are already in this build — Auction.com is in
+`lead_finder.py` (blocked, manual) and the equity check now has a Propwire
+step (free account, see setup.md Tap 6 / the Auction.com manual path).
+The owner-contact step is new (setup.md Tap 6B) — use Propwire's $0.10
+trace first, not Cyber Background Checks' ~$30 report. And the MaxDispo
+step is deliberately NOT in this build: MaxDispo takes 50% of your
+assignment fee (see "MaxDispo" below), so disposition stays with the
+52-buyer list in `buyers.csv` and the buyer drafts.
+
 ## How much will I make, and when, and how fast? (her question, answered plain)
 
 **Per closed deal:** a typical assignment fee is **$5,000–$20,000**. The
@@ -188,7 +202,25 @@ form. One review is cheaper than one dead deal.
   body). `lead_finder.py` tries the search pages, logs the block clearly,
   and carries on — it never fakes a listing. Auction.com is a manual check
   in a browser; log what you find in `manual_leads_template.csv` and check
-  the equity on Assigns.com before screening.
+  the equity on Propwire.com (free account) or Assigns.com before
+  screening — never call on a lead whose equity you have not verified.
+
+## MaxDispo — the paid way to sell a deal (not used here)
+
+MaxDispo.com (run by Max Dier, promoted by Olivia) will sell your
+contracted deal for you: they comp it, market it to their buyers,
+negotiate, and run title to close. It costs $0 up front — there is no
+monthly fee and no retainer. The catch is the split: **they take 50% of
+your assignment fee at closing**. On an $8,000 fee, that is $4,000 to
+MaxDispo and $4,000 to you. If the deal does not close, nobody pays
+anything. (An earlier comment said $89 a month — that is wrong;
+MaxDispo's own site states the fee is the 50/50 split, verified Dec 6,
+2026.)
+
+The free replacement in this build is the 52 verified cash buyers in
+`buyers.csv` plus the buyer drafts (`outreach_drafter.py --side buyer`).
+You keep 100% of the fee — but you do the buyer outreach, the
+negotiation, and the title coordination yourself.
 
 ## How to run it
 
@@ -240,6 +272,10 @@ manual_leads_template.csv, leads.csv, leads.md, seen.json, screened.csv.
 
 - Reel: https://www.instagram.com/reel/DglP_8rCMEu/ (Olivia Schremmer, Dec 5, 2026)
 - Second reel (the Auction.com method): https://www.instagram.com/reel/DfI7MHyi0A5/ (Olivia Schremmer, "The best business in the world", Oct 30, 2026) — pre-foreclosures on Auction.com, equity on Assigns.com, contract, resell on Facebook. Facebook step replaced by buyers.csv for her.
+- Third reel (the Propwire / Cyber Background Checks / MaxDispo method): https://www.instagram.com/reel/Dggo8yRisqk/ (Olivia Schremmer, Dec 3, 2026) — distressed homes on Auction.com, equity on Propwire.com, owner contact via Cyber Background Checks, assign through MaxDispo.com.
+- Propwire: free core ($0, no credit card — search, 21 lead types, owner/mortgage/equity data, comps); Gold $119/mo (one review says $97/mo — unconfirmed); skip trace $0.10 per successful trace, free account ~10 trace credits/mo (REsimpli review Oct 29, 2026; Goliath Data comparison Nov 2026). Equity (mortgage balance + estimated value) is in the free property record.
+- Cyber Background Checks: people-search site (cyberbackgroundchecks.com); no price published on its homepage (checked Dec 6, 2026). One competitor page claims $29.95/report or $49.95/month — unverified, from a competitor. The build's cheap path is Propwire Deep Trace at $0.10 per successful trace.
+- MaxDispo: maxdispo.com — no monthly fee, no retainer; the fee is a 50/50 split of the assignment fee at closing (verified on its own site, Dec 6, 2026).
 - Fees: Real Estate Bees survey via RealEstateSkills + WholesaleRealEstateInvesting (2026) — typical $5,000–$20,000, average ~$13,000; ~10–15 offers per close; ~20–30% of contracts fall through; beginners 1–2 deals in the first few months.
 - California law: LegalClarity "Is Wholesaling Legal in California?"; California Legislature AB 1850 (2025–26) — leginfo.legislature.ca.gov.
 - Agents: BiggerPockets Riverside agents (biggerpockets.com/ca/riverside/agents), Tyler Hungerford profile, HouseCashin Riverside directory.
