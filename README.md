@@ -19,6 +19,19 @@ does not show is the work before that Thursday.
   (finding the seller, getting the contract, finding the buyer) are not in
   the video.
 
+**The second reel's method** (https://www.instagram.com/reel/DfI7MHyi0A5/,
+"The best business in the world", same creator): find pre-foreclosure
+properties on **Auction.com**, verify the equity on **Assigns.com**,
+contract them, and resell the deal on **Facebook** for a markup. All four
+steps are online — that is virtual wholesaling, no property visits needed.
+Two changes for her: **she will not use Facebook** (she knows herself — she
+gets lazy and inconsistent there), so disposition goes to the cash buyers
+in `buyers.csv` by email/text instead, and the automation now drafts those
+buyer messages (`outreach_drafter.py --side buyer`). The Auction.com source
+is in `lead_finder.py` — it is blocked by bot protection (see below), so
+Auction.com stays a manual check. Assigns.com is a manual equity check on
+every Auction.com lead, before the screener.
+
 ## How much will I make, and when, and how fast? (her question, answered plain)
 
 **Per closed deal:** a typical assignment fee is **$5,000–$20,000**. The
@@ -144,9 +157,10 @@ form. One review is cheaper than one dead deal.
 
 | Piece | File | What it does |
 |---|---|---|
-| Lead finder | `lead_finder.py` | Pulls free public Craigslist Inland Empire RSS, keeps FSBO/distressed listings in her area, writes `leads.csv` + `leads.md`, deduped. |
+| Lead finder | `lead_finder.py` | Pulls free public Craigslist Inland Empire RSS, tries the public Auction.com pre-foreclosure search pages (usually blocked by bot protection — logged, never faked), keeps FSBO/distressed listings in her area, writes `leads.csv` + `leads.md`, deduped. |
 | Deal screener | `deal_screener.py` | The 70% rule: max offer = 70% of ARV − repairs − your fee. Verdict PASS / CONSIDER / SKIP. Single deal or `--batch` a CSV. |
-| Outreach drafter | `outreach_drafter.py` | Writes the first text/voicemail to a seller, with the honest assignment disclosure built in. Drafts only — it sends nothing. |
+| Outreach drafter | `outreach_drafter.py` | Writes the first text/voicemail to a seller, with the honest assignment disclosure built in. `--side buyer` drafts the first message to a cash buyer from `buyers.csv` about a passed deal (address, asking price, ARV only if already known). Drafts only — it sends nothing. |
+| Reply handler | `reply_handler.py` + `reply_playbook.md` | Drafts the reply to whatever a seller or buyer writes back — interested, "what's your offer?", too low, "is this a scam?", photos, close fast, proof of funds, wrong number, off-topic. One draft, one case, never a price, never a closing date, never sent. |
 | Daily run | `.github/workflows/daily.yml` | GitHub Actions, free tier, runs the finder every morning and commits new leads. |
 | Buyers list | `buyers.md` + `buyers.csv` template | Free places to find cash buyers in the Inland Empire, and what to ask each one. |
 | Agent roster | `agent_bench.md` | 4 ACTIVE agents, one per lane — Peter, Tyler, Tyson, Beth. Why 4, how to vet, how to switch. |
@@ -160,13 +174,21 @@ form. One review is cheaper than one dead deal.
 - It cannot negotiate, sign a purchase contract, assign a contract, or close
   a deal. Those are hers. No automation closes a wholesale deal by itself.
 - It cannot find a cash buyer for her. Buyers are people; buyers.md tells
-  her where to meet them, but she has to meet them.
+  her where to meet them, but she has to meet them. It CAN draft the first
+  message to a buyer once she has one (`--side buyer`) — the buyer still
+  has to be a real person she knows.
 - It cannot make sellers say yes, and it cannot make a lead close.
 - **First run, Dec 5: 0 leads.** Craigslist returned HTTP 403 from this
   machine (it blocks datacenter IPs). The script handled it cleanly and
   logged it in leads.md. It may work from GitHub Actions or her laptop —
   the daily run will keep trying. Until then, Zillow FSBO by hand plus the
   manual template is the lead path, not a failure of the idea.
+- **Auction.com, verified Dec 5: blocked too.** Auction.com answers
+  automated requests with an Incapsula bot-block page (HTTP 200, empty
+  body). `lead_finder.py` tries the search pages, logs the block clearly,
+  and carries on — it never fakes a listing. Auction.com is a manual check
+  in a browser; log what you find in `manual_leads_template.csv` and check
+  the equity on Assigns.com before screening.
 
 ## How to run it
 
@@ -175,7 +197,29 @@ python3 lead_finder.py          # find leads (needs only `requests`)
 python3 deal_screener.py --price 105000 --arv 250000 --sqft 1200 --repair-level medium
 python3 outreach_drafter.py --name "Ms. Johnson" --address "123 Main St, Riverside" --price 105000 --agent peter-mckernan
 python3 deal_screener.py --batch manual_leads_template.csv
+python3 reply_handler.py --side seller --address "123 Main St, Riverside" --price 105000 --agent peter-mckernan --message "That price is way too low"
+python3 reply_handler.py --side buyer --address "123 Main St, Riverside" --price 105000 --agent tyler-hungerford --message "Can you close in 7 days?"
+python3 outreach_drafter.py --side buyer --name "Marcus" --address "123 Main St, Riverside" --price 105000 --arv 250000 --agent tyler-hungerford
 ```
+
+Buyer drafts (`--side buyer`): the first message to a cash buyer from
+`buyers.csv` about a deal that passed the screener — address, asking price,
+ARV only if you pass `--arv` (a number you already know, never guessed).
+The draft says you are lining the deal up and will send the numbers once
+the contract is in hand; it never claims the property is already under
+contract. **Send a buyer draft only once the property IS under contract**
+— do not share a seller's address with a buyer before then (buyers.md).
+Same agent stamp as the seller side: unknown slug refused, no `--agent` =
+UNASSIGNED. `reply_playbook.md` has buyer-draft examples.
+
+Reply handler: paste the message you received with `--message`, say
+`--side seller` or `--side buyer`, and give the deal (`--address`,
+`--price`, `--arv` only if already known). It prints one draft for the
+case it matched — or a fallback that acknowledges what they said and asks
+one clarifying question. It never states a dollar offer, a fee, or a
+closing date, and there is deliberately no `--offer` flag. Same agent
+stamp as the drafter: unknown slug refused, no `--agent` = UNASSIGNED.
+`reply_playbook.md` is the one-page case list with example exchanges.
 
 The `--agent` flag on the drafter stamps the draft with the agent it belongs
 to. An unknown agent slug is refused (exit code 2) instead of drafting.
@@ -185,6 +229,7 @@ an agent is picked.
 ## Files in this folder
 
 README.md, setup.md, lead_finder.py, deal_screener.py, outreach_drafter.py,
+reply_handler.py, reply_playbook.md,
 requirements.txt, .github/workflows/daily.yml, buyers.md, buyers.csv,
 agent_bench.md, agent_playbook.md, agent_prompts/ROUTING.md,
 agent_prompts/peter-mckernan.md, agent_prompts/tyler-hungerford.md,
@@ -194,6 +239,7 @@ manual_leads_template.csv, leads.csv, leads.md, seen.json, screened.csv.
 ## Sources
 
 - Reel: https://www.instagram.com/reel/DglP_8rCMEu/ (Olivia Schremmer, Dec 5, 2026)
+- Second reel (the Auction.com method): https://www.instagram.com/reel/DfI7MHyi0A5/ (Olivia Schremmer, "The best business in the world", Oct 30, 2026) — pre-foreclosures on Auction.com, equity on Assigns.com, contract, resell on Facebook. Facebook step replaced by buyers.csv for her.
 - Fees: Real Estate Bees survey via RealEstateSkills + WholesaleRealEstateInvesting (2026) — typical $5,000–$20,000, average ~$13,000; ~10–15 offers per close; ~20–30% of contracts fall through; beginners 1–2 deals in the first few months.
 - California law: LegalClarity "Is Wholesaling Legal in California?"; California Legislature AB 1850 (2025–26) — leginfo.legislature.ca.gov.
 - Agents: BiggerPockets Riverside agents (biggerpockets.com/ca/riverside/agents), Tyler Hungerford profile, HouseCashin Riverside directory.
