@@ -1,6 +1,6 @@
 # Wholesaling leads — Riverside / Grand Terrace (free sources)
 
-Updated 2026-12-11 07:01 UTC — 0 leads on file, 0 new this run.
+Updated 2026-12-12 06:59 UTC — 0 leads on file, 0 new this run.
 
 Sources: Craigslist Inland Empire public RSS (free, no login) + Auction.com pre-foreclosure search pages (public, no login — usually blocked by bot protection; check by hand, see below). These are LEADS, not deals. Next step for each one: look up the ARV (Zillow/Redfin estimate, free), then run `python3 deal_screener.py --price <asking> --arv <ARV> --sqft <sqft> --repair-level <light|medium|heavy|full>` before you call anyone. Auction.com rows are pre-foreclosures: check the equity on Assigns.com first, then run the screener.
 
